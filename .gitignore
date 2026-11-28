@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
+
+# Editors and local tool settings
+.idea/
+.vscode/
+.claude/
+
+# Personal, machine-specific notes
+*.local.md
+
+# Runtime data lives in ~/.space_out (history, key), never in the repo
+.space_out/
+
+# Built app: attach dist/Space Out.zip to a release instead of committing it
+dist/

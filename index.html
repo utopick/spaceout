@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space Out</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cellipse cx='24' cy='24' rx='21' ry='7' fill='none' stroke='%23eb6834' stroke-width='4' transform='rotate(-20 24 24)'/%3E%3Ccircle cx='24' cy='24' r='11' fill='%23000' stroke='%23eda100' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f4f2; --surface-1: #fcfcfb; --surface-2: #ecebe7; --line: #e2e1dc;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --other: #a3a29c; --free: #ecebe7;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --accent: #2a78d6; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111110; --surface-1: #1a1a19; --surface-2: #262624; --line: #2f2f2c;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --other: #6b6a65; --free: #2a2a28; --accent: #3987e5; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased; }
+/* One screen, no page scroll: .main takes whatever height is left */
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px 24px; height: 100vh; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; align-items: center; gap: 12px; }
+header h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
+header .sub { color: var(--text-muted); font-size: 13px; }
+header .spacer { flex: 1; }
+.status { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.spin { width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface-1); color: var(--text-primary); padding: 6px 12px; }
+button:hover { border-color: var(--text-muted); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { background: var(--critical); border-color: var(--critical); color: #fff; }
+button.ghost { border-color: transparent; background: transparent; color: var(--text-secondary); padding: 4px 8px; }
+button.ghost:hover { background: var(--surface-2); }
+button.sm { padding: 3px 9px; font-size: 12.5px; }
+.panel { background: var(--surface-1); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 16px; box-shadow: var(--shadow); }
+.panel h2 { font-size: 12px; font-weight: 600; margin: 0 0 6px; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: .04em; }
+.hero { display: grid; grid-template-columns: 1.1fr 1fr 1.4fr; gap: 12px; }
+.big { font-size: 34px; font-weight: 650; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.big small { font-size: 18px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
+.muted { color: var(--text-muted); }
+.sec { color: var(--text-secondary); }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 550;
+  padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+.chip i { font-style: normal; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; gap: 2px; background: var(--surface-1); margin: 2px 0 4px; }
+.bar > div { min-width: 2px; cursor: pointer; transition: opacity .15s; }
+.bar > div:first-child { border-radius: 4px 0 0 4px; }
+.bar:hover > div { opacity: .55; }
+.bar > div:hover { opacity: 1; }
+.bar > .free { background: var(--free); cursor: default;
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(127,127,127,.12) 6px 7px); }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 380px; gap: 12px; }
+.main > * { min-height: 0; overflow: auto; }  /* only scrolls if the window is really small */
+.qw { display: flex; flex-direction: column; gap: 2px; }
+.qrow { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px;
+  padding: 2px 6px; border-radius: 8px; }
+.qrow:hover { background: var(--surface-2); }
+.qrow .t { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qrow .c { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; }
+.num { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.risk { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--text-secondary); }
+.risk svg { flex: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; padding: 1px; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; cursor: pointer; transition: border-color .15s; }
+.card:hover { border-color: var(--text-muted); }
+.offenders { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; cursor: default; }
+.offenders h2 { font-size: 12px; font-weight: 600; margin: 0; width: 72px; flex: none; line-height: 1.25;
+  color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.offenders .o { flex: 1; min-width: 0; cursor: pointer; }
+.offenders .c { font-size: 12px; color: var(--text-muted); display: flex; gap: 5px; align-items: center;
+  white-space: nowrap; overflow: hidden; }
+.offenders .c span { overflow: hidden; text-overflow: ellipsis; }
+.offenders .c b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.card .top { display: flex; align-items: center; gap: 6px; }
+.card .name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .size { font-size: 21px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.card .foot { display: flex; gap: 4px; min-height: 19px; overflow: hidden; }
+.card .foot .chip { font-size: 11px; padding: 1px 6px; }
+.track { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+.track > div { height: 100%; border-radius: 0 2px 2px 0; }
+.skeleton { height: 12px; border-radius: 6px; background: var(--surface-2); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.warn { font-size: 12.5px; color: var(--text-secondary); background: var(--surface-2); border-radius: 8px; padding: 8px 10px;
+  display: flex; gap: 8px; align-items: flex-start; }
+.tips { font-size: 13px; color: var(--text-secondary); margin: 0; padding-left: 18px; }
+.tips li { margin-bottom: 7px; }
+.tips code, .note code { font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+/* drawer */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 10; }
+.scrim.on { display: block; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(860px, 96vw); background: var(--bg); z-index: 11;
+  transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.drawer.on { transform: none; }
+.dh { padding: 22px 26px 14px; border-bottom: 1px solid var(--line); background: var(--surface-1); }
+.dh .row { display: flex; align-items: center; gap: 10px; }
+.dh h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.db { overflow: auto; padding: 16px 26px 40px; flex: 1; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+.act { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface-1); display: flex; gap: 12px; align-items: center; }
+.act .l { font-weight: 600; font-size: 13.5px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+  padding: 8px 6px; border-bottom: 1px solid var(--line); position: sticky; top: -16px; background: var(--bg); }
+td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:hover td { background: var(--surface-1); }
+td .p { font-size: 11.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
+td .nm { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
+td .note { font-size: 12px; color: var(--text-secondary); }
+.sizecell { width: 150px; }
+.owner { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.owner b { font-weight: 600; color: var(--text-primary); }
+.sizecell .track { height: 5px; margin-top: 4px; }
+.rowacts { white-space: nowrap; text-align: right; }
+.search { width: 220px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); font: inherit; }
+/* modal + toast + tooltip */
+.modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 30; background: rgba(0,0,0,.4); }
+.modal.on { display: flex; }
+.mbox { background: var(--surface-1); border-radius: 14px; width: min(480px, 92vw); max-height: 90vh; overflow: auto; padding: 22px; border: 1px solid var(--line); }
+.mini-r { display: flex; gap: 12px; justify-content: space-between; font-size: 12.5px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.mini-r span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.mini-r b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mbox h4 { margin: 0 0 8px; font-size: 17px; }
+.mbox p { margin: 0 0 10px; color: var(--text-secondary); }
+.mbox .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--text-primary); color: var(--bg);
+  padding: 11px 18px; border-radius: 10px; z-index: 40; transition: transform .25s; max-width: 80vw; font-weight: 500; }
+.toast.on { transform: translateX(-50%); }
+.tip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px;
+  padding: 7px 10px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.15); display: none; max-width: 300px; }
+.tip b { font-variant-numeric: tabular-nums; }
+.spark { width: 100%; height: 52px; display: block; }
+/* battery: ten cells, lit ones = share of the disk that is used (it fills up as the disk does) */
+.batt { display: flex; gap: 3px; flex: 1; min-height: 44px; padding: 4px; border: 2px solid var(--text-muted); border-radius: 10px; }
+#pct b { font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.batt i { flex: 1; border-radius: 4px; background: var(--surface-2); }
+/* history view replaces the cards and quick wins */
+#main.h > .ov, #main.p > .ov, #main:not(.h) > .hv, #main:not(.p) > .pv { display: none; }
+#pieView { grid-column: 1 / -1; display: flex; gap: 28px; align-items: center; min-height: 260px; }
+.donut { height: 100%; aspect-ratio: 1; flex: none; max-height: 420px; }
+.donut svg { width: 100%; height: 100%; display: block; }
+.plegend { flex: 1; min-width: 0; columns: 2; column-gap: 32px; }
+.plegend.one { columns: 1; }
+.prow { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; break-inside: avoid; font-size: 13px; }
+.prow[onclick] { cursor: pointer; }
+.prow[onclick]:hover { background: var(--surface-2); }
+.prow .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.prow b { font-variant-numeric: tabular-nums; }
+.prow .pc { width: 48px; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.prow.sub { padding-left: 24px; font-size: 12px; }
+#histChart { display: flex; flex-direction: column; overflow: hidden; min-height: 300px; }
+.hstats { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+.hstats b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin-top: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--text-secondary); }
+.legend b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+#histTable table { table-layout: fixed; }
+#histTable th:not(:first-child) { width: 76px; }
+#histTable th { font-size: 10.5px; letter-spacing: 0; padding: 2px 4px 6px; position: static; }
+#histTable td { padding: 3px 4px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#histTable td:not(:first-child), #histTable th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#histTable tr { cursor: pointer; }
+#histTable td .dot { margin-right: 6px; }
+/* small windows fall back to a normal scrolling page */
+@media (max-width: 900px), (max-height: 600px) { .wrap { height: auto; } .hero, .main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="An astronaut drifting past a black hole" style="flex:none">
+      <defs><linearGradient id="disk" x1="0" x2="1"><stop offset="0" stop-color="#eda100"/><stop offset=".5" stop-color="#eb6834"/><stop offset="1" stop-color="#6250d6"/></linearGradient></defs>
+      <g transform="rotate(-20 21 29)" fill="none" stroke="url(#disk)" stroke-width="3" stroke-linecap="round">
+        <ellipse cx="21" cy="29" rx="19" ry="6.5"/>
+        <circle cx="21" cy="27" r="10" fill="#000" stroke="#eda100" stroke-width="1.2"/>
+        <path d="M2 29a19 6.5 0 0 0 38 0"/>
+      </g>
+      <path d="M29 21q6-1 7-8" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="1.5 1.5"/>
+      <g transform="translate(38 9) rotate(28)" stroke="#52514e" stroke-width=".8" stroke-linecap="round">
+        <path d="M-3.5 3l-3 2.5M3.5 3l3-1.5M-1.6 8.5l-1 3.5M1.6 8.5l1.8 3" stroke-width="4"/>
+        <path d="M-3.5 3l-3 2.5M3.5 3l3-1.5M-1.6 8.5l-1 3.5M1.6 8.5l1.8 3" stroke="#f0efec" stroke-width="2.4"/>
+        <rect x="-3.6" y="1" width="7.2" height="8" rx="2.6" fill="#f0efec"/>
+        <circle cy="-2" r="4.2" fill="#f0efec"/>
+        <rect x="-2.6" y="-3.8" width="5.2" height="3.6" rx="1.8" fill="#2a78d6" stroke="none"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Space Out</h1>
+      <div class="sub">Where your disk space went, and how to get it back</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="status" id="status"></div>
+    <button onclick="showTips()">Tips</button>
+    <button id="rescan" onclick="rescan()">Rescan</button>
+    <button class="ghost" onclick="quitApp()" title="Stop the Space Out server">Quit</button>
+  </header>
+
+  <section class="hero">
+    <div class="panel" style="display:flex;gap:16px">
+      <div style="flex:1;min-width:0">
+        <h2>Free space</h2>
+        <div class="big" id="free">…</div>
+        <div class="sec" id="freeSub" style="margin-top:6px"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;width:170px;flex:none">
+        <div class="sec" id="pct" style="text-align:right;line-height:1"></div>
+        <div class="batt" id="batt" role="img"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Easy to reclaim</h2>
+      <div style="display:flex;align-items:center"><div class="big" id="reclaim">…</div><span style="flex:1"></span>
+        <button class="sm primary" onclick="openDrawer('easy')">See items</button></div>
+      <div class="sec" style="margin-top:6px">Caches that rebuild or re-download by themselves</div>
+    </div>
+    <div class="panel">
+      <h2 style="display:flex;align-items:center">Free space over time<span style="flex:1"></span>
+        <button class="sm" id="histBtn" onclick="setView('history')" style="text-transform:none;letter-spacing:0;margin:-4px 0">History</button></h2>
+      <div id="trend"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 style="display:flex;align-items:center">What's using your disk<span style="flex:1"></span>
+      <button class="sm" id="pieBtn" onclick="setView('pie')" style="text-transform:none;letter-spacing:0;margin:-4px 0">Pie chart</button></h2>
+    <div class="bar" id="bar"></div>
+  </section>
+
+  <section class="main" id="main">
+    <div class="panel pv" id="pieView"></div>
+    <div class="panel hv" id="histChart"></div>
+    <div class="panel hv" id="histTable"></div>
+    <div class="cards ov" id="cards"></div>
+    <div class="panel ov">
+      <h2>Quick wins</h2>
+      <div class="qw" id="quick"><div class="skeleton" style="width:60%"></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dh" id="dh"></div>
+  <div class="db" id="db"></div>
+</aside>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+// The key arrives once in the URL fragment (which is never sent over the network) from the app or the
+// launcher, and is kept in this page's own storage. The page itself holds no secret, so fetching it gives
+// another program or another user of this Mac nothing to call the API with.
+const km = location.hash.match(/^#k=([0-9a-f]{32,})$/);
+if (km) { localStorage.setItem("so_key", km[1]); history.replaceState(null, "", location.pathname); }
+const TOKEN = localStorage.getItem("so_key") || "";
+const SLOT = { docker: 1, claude: 2, browsers: 3, documents: 4, downloads: 5, caches: 6, dev: 7, apps: 8 };
+let S = null, openCat = null, filter = "", busy = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const enc = s => encodeURIComponent(s).replace(/'/g, "%27");
+const tilde = p => p ? p.replace(/^\/Users\/[^/]+/, "~") : "";
+function fmt(b) {
+  if (b == null) return "?";
+  const u = [["TB", 1e12], ["GB", 1e9], ["MB", 1e6], ["KB", 1e3]];
+  for (const [n, d] of u) if (b >= d) return (b / d).toFixed(b / d >= 100 ? 0 : 1) + " " + n;
+  return b + " B";
+}
+const colorOf = id => SLOT[id] ? `var(--s${SLOT[id]})` : "var(--other)";
+function ago(t) {
+  if (!t) return "";
+  const s = Date.now() / 1000 - t;
+  if (s < 90) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function age(t) {
+  if (!t) return "";
+  const d = (Date.now() / 1000 - t) / 86400;
+  if (d < 1) return "today";
+  if (d < 30) return Math.round(d) + "d";
+  if (d < 365) return Math.round(d / 30) + "mo";
+  return (d / 365).toFixed(1) + "y";
+}
+const RISK = {
+  safe: ["Safe", "var(--good)", '<path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  regenerates: ["Re-downloads", "var(--warning)", '<path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  careful: ["Check first", "var(--critical)", '<path d="M8 2l6.5 12h-13z" fill="currentColor"/><path d="M8 6.5v3.5M8 12v.1" stroke="var(--surface-1)" stroke-width="1.8" stroke-linecap="round"/>'],
+};
+function since(t) {
+  const d = (Date.now() / 1000 - t) / 86400;
+  if (d < 1) return "today"; if (d < 2) return "yesterday";
+  if (d < 60) return Math.round(d) + " days ago";
+  if (d < 730) return Math.round(d / 30) + " months ago";
+  return (d / 365).toFixed(1) + " years ago";
+}
+function ownerBadge(o) {
+  if (!o) return "";
+  const lu = o.last_used ? ` · opened ${since(o.last_used)}` : "";
+  if (o.status === "app") return o.last_used ? `<span class="owner muted">Last opened ${since(o.last_used)}</span>` : "";
+  if (o.status === "system") return `<span class="owner muted">Part of macOS</span>`;
+  if (o.status === "installed") return `<span class="owner"><svg width="11" height="11" viewBox="0 0 16 16" style="color:var(--good)">${RISK.safe[2]}</svg>Belongs to <b>${esc(o.label)}</b><span class="muted">${lu}</span></span>`;
+  if (o.status === "orphan") return `<span class="owner"><svg width="11" height="11" viewBox="0 0 16 16" style="color:var(--serious)"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5.5 8h5" stroke="var(--surface-1)" stroke-width="2" stroke-linecap="round"/></svg><b>No app found</b><span class="muted">&nbsp;· likely a leftover</span></span>`;
+  if (o.status === "maybe") return `<span class="owner"><svg width="11" height="11" viewBox="0 0 16 16" style="color:var(--warning)"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1M8 11.6v.1" stroke="var(--surface-1)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><b>Possibly unused</b></span>`;
+  return "";
+}
+function risk(r) {
+  if (!RISK[r]) return "";
+  const [l, c, p] = RISK[r];
+  return `<span class="risk"><svg width="13" height="13" viewBox="0 0 16 16" style="color:${c}">${p}</svg>${l}</span>`;
+}
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? { headers: { "X-Token": TOKEN } } : {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Token": TOKEN }, body: JSON.stringify(body)
+  });
+  if (r.status === 403) {
+    window._locked = 1;  // stops the polling
+    $("mbox").innerHTML = `<h4>This window isn't connected</h4><p>Open Space Out from its app (or the launcher) and it connects by itself.</p>
+      <p>That's deliberate: it keeps other programs and other users of this Mac from reading or cleaning your files through this page.</p>`;
+    $("modal").classList.add("on");
+    throw new Error("locked");
+  }
+  return r.json();
+}
+
+async function refresh() {
+  try { S = await api("/api/state"); } catch (e) { $("status").textContent = window._locked ? "Not connected" : "Lost connection to Space Out. Is it still running?"; return; }
+  render();
+}
+function loop() { if (window._locked) return; refresh().finally(() => setTimeout(loop, S && (S.scanning.length || localStorage.getItem("so_pending")) ? 1500 : 10000)); }
+// With an id, only that area is rescanned. Polls fast until the scan is done.
+async function rescan(cat) {
+  const r = await api("/api/scan", { cat });
+  if (!r.ok) return toast("⚠︎ " + (r.error || "Couldn't rescan"), 5000);
+  await refresh();
+  const t = setInterval(async () => { await refresh(); if (!S.scanning.length) clearInterval(t); }, 1500);
+}
+const isScanning = id => id === "leftovers" ? ["apps", "caches"].some(x => S.scanning.includes(x)) : S.scanning.includes(id);
+async function quitApp() { await api("/api/shutdown", {}); toast("Space Out stopped. You can close this tab.", 60000); }
+// Only touch the DOM when the markup changed, so a poll can't swallow a hover or a click.
+function put(id, h) { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } }
+
+/* ------------------------------------------------------------------ render */
+function cats() { return S.order.map(id => S.cats[id]).filter(Boolean); }
+
+function showLastResult() {
+  const r = S.last_result;
+  const pending = parseFloat(localStorage.getItem("so_pending") || "0");
+  // a result that never arrives (server restarted) must not leave the page busy and fast-polling forever
+  if (pending && Date.now() / 1000 - pending > 180) { localStorage.removeItem("so_pending"); busy = false; }
+  if (!r || String(r.t) === localStorage.getItem("so_seen")) return;
+  if (!pending || r.t < pending) return;  // not something this browser asked for
+  localStorage.setItem("so_seen", String(r.t));
+  localStorage.removeItem("so_pending");
+  busy = false;
+  if (!r.ok) toast("⚠︎ " + (r.error || "Something went wrong"), 8000);
+  else toast(`✓ ${r.message}${r.freed > 50e6 ? ` · freed ${fmt(r.freed)}` : ""}${r.reopened ? ` · ${r.reopened} reopened` : ""}`, 8000);
+}
+
+function render() {
+  showLastResult();
+  const d = S.disk, pct = d.used / d.total;
+  const sc = S.scanning.length;
+  $("status").innerHTML = sc ? `<div class="spin"></div> Scanning ${sc} area${sc > 1 ? "s" : ""}…`
+    : (S.scan_finished ? `Scanned ${ago(S.scan_finished)}` : "");
+  $("rescan").disabled = !!sc;
+  $("free").innerHTML = `${fmt(d.free).replace(" ", " <small>")}</small>`;
+  const st = pct > .9 ? ["critical", "Almost full"] : pct > .8 ? ["warning", "Getting full"] : ["good", "Healthy"];
+  $("freeSub").innerHTML = `of ${fmt(d.total)} &nbsp; <span class="chip"><i style="background:var(--${st[0]})"></i>${st[1]}</span>`;
+
+  const lit = Math.min(10, Math.max(1, Math.round(pct * 10)));
+  put("batt", Array.from({ length: 10 }, (_, k) => `<i${k < lit ? ` style="background:var(--${st[0]})"` : ""}></i>`).join(""));
+  $("pct").innerHTML = `<b>${Math.round(pct * 100)}%</b> used`;
+  $("batt").title = `${Math.round(pct * 100)}% of the disk is used`;
+  $("batt").setAttribute("aria-label", $("batt").title);
+  const qw = quickWins();
+  $("reclaim").innerHTML = S.cats.caches || S.cats.docker ? fmt(qw.reduce((a, q) => a + (q.est || 0), 0)).replace(" ", " <small>") + "</small>" : "…";
+
+  window._qw = qw;
+  renderBar(); renderTrend(); renderQuick(qw.slice(0, 6)); renderCards();
+  if (!window._hashDone && ["#history", "#pie"].includes(location.hash)) { window._hashDone = 1; setView(location.hash.slice(1)); }
+  if (view === "history") renderHistory();
+  if (view === "pie") renderPie();
+  if (!openCat && !window._hashDone && location.hash.length > 1 && (S.cats[location.hash.slice(1).split(":")[0]] || location.hash === "#easy")) { window._hashDone = 1; openDrawer(...location.hash.slice(1).split(":")); }
+  if (openCat && !(document.activeElement && document.activeElement.id === "flt")) {
+    if (drawerSig() + drawerPie !== window._drawerSig) renderDrawer();
+  }
+}
+
+function segments() {
+  const segs = [], other = { id: "other", name: "Other (system, home, media)", size: 0, parts: [] };
+  for (const c of cats()) {
+    if (c.overlay) continue;
+    if (SLOT[c.id]) segs.push({ id: c.id, name: c.name, size: c.size || 0 });
+    else { other.size += c.size || 0; other.parts.push(c.name); }
+  }
+  segs.sort((a, b) => SLOT[a.id] - SLOT[b.id]);
+  segs.push(other);
+  return segs;
+}
+
+function renderBar() {
+  const d = S.disk, segs = segments();
+  put("bar", segs.map(s => `<div data-id="${s.id}" style="flex:${s.size} 0 0;background:${s.id === "other" ? "var(--other)" : colorOf(s.id)}"
+      onmousemove="tipShow(event,'<b>${esc(s.name)}</b><br>${fmt(s.size)} · ${(s.size / d.total * 100).toFixed(1)}% of disk${s.parts ? "<br><span class=muted>" + esc(s.parts.join(", ")) + "</span>" : ""}')" onmouseleave="tipHide()"
+      onclick="${s.id === "other" ? "openDrawer('system')" : `openDrawer('${s.id}')`}"></div>`).join("")
+    + `<div class="free" style="flex:${d.free} 0 0" onmousemove="tipShow(event,'<b>Free</b><br>${fmt(d.free)}')" onmouseleave="tipHide()"></div>`);
+
+}
+
+function renderTrend() {
+  const h = S.history || [];
+  if (h.length < 2) { $("trend").innerHTML = `<div class="muted" style="font-size:13px;padding-top:8px">The trend shows up after your next scan. Rescan anytime (it's saved locally) and you'll see when space starts disappearing.</div>`; return; }
+  const sig = h.length + ":" + h[h.length - 1].t;
+  if ($("trend")._sig === sig) return;  // unchanged: keep the hover alive
+  $("trend")._sig = sig;
+  const W = 400, Ht = 52, pad = 6;
+  const xs = h.map(p => p.t), ys = h.map(p => p.free);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...ys) * 1.05, y0 = 0;
+  const X = t => pad + (t - x0) / Math.max(x1 - x0, 1) * (W - pad * 2), Y = v => Ht - pad - (v - y0) / (y1 - y0) * (Ht - pad * 2);
+  const pts = h.map(p => `${X(p.t).toFixed(1)},${Y(p.free).toFixed(1)}`).join(" ");
+  const last = h[h.length - 1];
+  $("trend").innerHTML = `<svg class="spark" viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" id="spk">
+    <line x1="0" x2="${W}" y1="${Ht - pad}" y2="${Ht - pad}" stroke="var(--line)"/>
+    <polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <line id="cross" y1="0" y2="${Ht}" stroke="var(--text-muted)" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
+  </svg><div class="muted" style="font-size:12px;display:flex;justify-content:space-between"><span>${new Date(x0 * 1000).toLocaleDateString()}</span><span>now: ${fmt(last.free)}</span></div>`;
+  const svg = $("spk");
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), t = x0 + ((e.clientX - r.left) / r.width * W - pad) / (W - pad * 2) * (x1 - x0);
+    let best = h[0]; for (const p of h) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+    const cx = $("cross"); cx.style.display = ""; cx.setAttribute("x1", X(best.t)); cx.setAttribute("x2", X(best.t));
+    tipShow(e, `<b>${fmt(best.free)}</b> free<br><span class=muted>${new Date(best.t * 1000).toLocaleString()}</span>`);
+  };
+  svg.onmouseleave = () => { $("cross").style.display = "none"; tipHide(); };
+}
+
+/* ------------------------------------------------------------------ history view */
+let view = "cards";  // what the lower half shows: cards | history | pie
+function setView(v) {
+  view = view === v ? "cards" : v;
+  $("main").classList.toggle("h", view === "history");
+  $("main").classList.toggle("p", view === "pie");
+  $("histBtn").textContent = view === "history" ? "Overview" : "History";
+  $("pieBtn").textContent = view === "pie" ? "Overview" : "Pie chart";
+  $("histChart")._sig = null;
+  if (S) render();
+}
+addEventListener("resize", () => { if (view === "history" && S) { $("histChart")._sig = null; renderHistory(); } });
+
+/* ------------------------------------------------------------------ pie charts */
+// slices: [{name, size, color, go?}]. Returns the SVG; call wireDonut on it afterwards for hover and click.
+function donut(slices, big, small, gap) {
+  const tot = slices.reduce((a, s) => a + s.size, 0) || 1;
+  const P = (a, r) => `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`;
+  let a0 = -Math.PI / 2;
+  const paths = slices.map((s, k) => {
+    const a1 = a0 + Math.min(s.size / tot, .9999) * 2 * Math.PI, lg = a1 - a0 > Math.PI ? 1 : 0;
+    const d = `M${P(a0, 97)}A97 97 0 ${lg} 1 ${P(a1, 97)}L${P(a1, 60)}A60 60 0 ${lg} 0 ${P(a0, 60)}Z`;
+    a0 = a1;
+    return `<path data-k="${k}" d="${d}" fill="${s.color}" stroke="${gap}" stroke-width="1.5" style="cursor:${s.go ? "pointer" : "default"}"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Pie chart">${paths}
+    <text x="100" y="101" text-anchor="middle" font-size="21" font-weight="650" fill="var(--text-primary)">${big}</text>
+    <text x="100" y="117" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">${small}</text></svg>`;
+}
+function wireDonut(svg, slices) {
+  const tot = slices.reduce((a, s) => a + s.size, 0) || 1;
+  svg.onmousemove = e => {
+    const s = slices[e.target.dataset.k];
+    if (!s) return tipHide();
+    tipShow(e, `<b>${esc(s.name)}</b><br>${fmt(s.size)} · ${(s.size / tot * 100).toFixed(1)}%`);
+  };
+  svg.onmouseleave = tipHide;
+  svg.onclick = e => { const s = slices[e.target.dataset.k]; if (s && s.go) { tipHide(); s.go(); } };
+}
+const prow = (s, tot, k, cls = "") => `<div class="prow ${cls}" ${s.go ? `onclick="window._pie[${k}].go()"` : ""} title="${esc(s.name)}">
+    <i class="dot" style="background:${s.color}"></i><span class="n">${esc(s.name)}</span><b>${fmt(s.size)}</b><span class="pc">${(s.size / tot * 100).toFixed(1)}%</span></div>`;
+
+function renderPie() {
+  const d = S.disk, segs = segments();
+  const slices = segs.map(s => ({ name: s.name, size: s.size, color: colorOf(s.id), go: s.id === "other" ? null : () => openDrawer(s.id) }));
+  slices.push({ name: "Free", size: d.free, color: "var(--free)" });
+  // the grey "Other" slice, spelled out in the list
+  const parts = cats().filter(c => !c.overlay && !SLOT[c.id]).sort((a, b) => (b.size || 0) - (a.size || 0))
+    .map(c => ({ name: c.name, size: c.size || 0, color: "var(--other)", go: () => openDrawer(c.id) }));
+  const rows = [...slices.slice(0, -2), slices[slices.length - 2], ...parts, slices[slices.length - 1]];
+  window._pie = rows;
+  const nOther = slices.length - 2;
+  put("pieView", `<div class="donut">${donut(slices, fmt(d.used), "used of " + fmt(d.total), "var(--surface-1)")}</div>
+    <div class="plegend">${rows.map((s, k) => prow(s, d.total, k, k > nOther && k < rows.length - 1 ? "sub" : "")).join("")}</div>`);
+  wireDonut($("pieView").querySelector("svg"), slices);
+}
+
+function renderHistory() {
+  const h = S.history || [], el = $("histChart"), total = S.disk.total;
+  if (h.length < 2) { el.innerHTML = `<div class="muted">History shows up after your second scan.</div>`; $("histTable").innerHTML = ""; return; }
+  const first = h[0], last = h[h.length - 1], prev = h[h.length - 2];
+  const day = t => new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+  // table: every area, now and how it moved (redrawn each poll; it has no hover state to lose)
+  const dl = (cur, old) => cur == null || old == null ? "–" : Math.abs(cur - old) < 10e6 ? "·" : (cur > old ? "▲ " : "▼ ") + fmt(Math.abs(cur - old));
+  const ids = S.order.filter(id => S.cats[id] && !S.cats[id].overlay).sort((a, b) => (S.cats[b].size || 0) - (S.cats[a].size || 0));
+  put("histTable", `<table><thead><tr><th>Area</th><th>Now</th><th>Last scan</th><th>Since ${day(first.t)}</th></tr></thead><tbody>${ids.map(id => {
+    const c = S.cats[id];
+    return `<tr onclick="openDrawer('${id}')"><td title="${esc(c.name)}"><i class="dot" style="background:${colorOf(id)}"></i>${esc(c.name)}</td><td><b>${fmt(c.size)}</b></td>
+      <td>${dl(c.size, prev.cats?.[id])}</td><td>${dl(c.size, first.cats?.[id])}</td></tr>`;
+  }).join("")}</tbody></table>`);
+
+  const sig = h.length + ":" + last.t + ":" + el.clientWidth + "x" + el.clientHeight;
+  if (el._sig === sig) return;  // unchanged: keep the hover alive
+  el._sig = sig;
+  // stack: the 8 coloured areas in their fixed order, then everything else, so the top edge = used space
+  const slots = Object.keys(SLOT), series = [...slots.map(id => ({ id, name: S.cats[id]?.name || id })), { id: "other", name: "Other (system, home, media)" }];
+  const rows = h.map(p => {
+    const v = slots.map(id => p.cats?.[id] || 0);
+    return { t: p.t, free: p.free, v: [...v, Math.max(p.used - v.reduce((a, b) => a + b, 0), 0)] };
+  });
+  const lo = h.reduce((a, p) => p.free < a.free ? p : a), hi = h.reduce((a, p) => p.free > a.free ? p : a);
+  el.innerHTML = `<h2>Used space by area, scan by scan</h2>
+    <div class="hstats"><span><b>${h.length}</b> scans since ${day(first.t)}</span><span>Lowest free <b>${fmt(lo.free)}</b> (${day(lo.t)})</span>
+      <span>Highest free <b>${fmt(hi.free)}</b> (${day(hi.t)})</span><span>Free since first scan <b>${dl(last.free, first.free)}</b></span></div>
+    <div id="hsvg" style="flex:1;min-height:0"></div>
+    <div class="legend">${series.map((s, k) => `<span ${s.id === "other" ? "" : `onclick="openDrawer('${s.id}')"`}><i class="dot" style="background:${colorOf(s.id)}"></i>${esc(s.name)} <b>${fmt(rows[rows.length - 1].v[k])}</b></span>`).join("")}</div>`;
+  const box = $("hsvg"), W = box.clientWidth, H = Math.max(box.clientHeight, 120), ml = 46, mr = 8, mt = 8, mb = 18;
+  const t0 = first.t, t1 = last.t;
+  const X = t => ml + (t - t0) / Math.max(t1 - t0, 1) * (W - ml - mr), Y = v => mt + (1 - v / total) * (H - mt - mb);
+  const cum = rows.map(r => { let a = 0; return [0, ...r.v.map(x => a += x)]; });
+  const areas = series.map((s, k) => {
+    const up = rows.map((r, i) => `${X(r.t).toFixed(1)},${Y(cum[i][k + 1]).toFixed(1)}`);
+    const down = rows.map((r, i) => `${X(r.t).toFixed(1)},${Y(cum[i][k]).toFixed(1)}`).reverse();
+    return `<polygon points="${up.concat(down).join(" ")}" fill="${colorOf(s.id)}" stroke="var(--surface-1)" stroke-width="1"/>`;
+  }).join("");
+  const step = [50, 100, 250, 500, 1000, 2000].find(s => total / 1e9 / s <= 6) * 1e9;
+  let grid = "";
+  for (let v = 0; v < total; v += step) grid += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${v / 1e9} GB</text>`;
+  grid += `<line x1="${ml}" x2="${W - mr}" y1="${Y(total)}" y2="${Y(total)}" stroke="var(--text-muted)" stroke-dasharray="4 4"/><text x="${W - mr}" y="${Y(total) + 13}" text-anchor="end">disk size ${fmt(total)}</text>`;
+  const mid = new Date(t0 * 1000); mid.setHours(24, 0, 0, 0);
+  let ticks = `<text x="${ml}" y="${H - 4}">${day(t0)}</text>`;
+  // one label per day, thinned so they stay at least ~70px apart however long the history is
+  const every = Math.max(1, Math.ceil(70 / ((W - ml - mr) / Math.max((t1 - t0) / 86400, 1e-9)))) * 86400;
+  for (let t = mid / 1000; t < t1; t += every) if (X(t) - ml > 50 && W - mr - X(t) > 50)
+    ticks += `<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${H - mb}" stroke="var(--line)"/><text x="${X(t)}" y="${H - 4}" text-anchor="middle">${day(t)}</text>`;
+  ticks += `<text x="${W - mr}" y="${H - 4}" text-anchor="end">${day(t1)}</text>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" style="display:block;font-size:11px;fill:var(--text-muted)">${grid}${ticks}${areas}
+    <line id="hcross" y1="${mt}" y2="${H - mb}" stroke="var(--text-primary)" stroke-width="1" style="display:none"/></svg>`;
+  const svg = box.firstChild;
+  svg.onmousemove = e => {
+    const t = t0 + (e.clientX - svg.getBoundingClientRect().left - ml) / (W - ml - mr) * (t1 - t0);
+    let b = 0; rows.forEach((r, i) => { if (Math.abs(r.t - t) < Math.abs(rows[b].t - t)) b = i; });
+    const cx = $("hcross"); cx.style.display = ""; cx.setAttribute("x1", X(rows[b].t)); cx.setAttribute("x2", X(rows[b].t));
+    tipShow(e, `<span class=muted>${new Date(rows[b].t * 1000).toLocaleString()}</span><br>Free <b>${fmt(rows[b].free)}</b>`
+      + series.map((s, k) => `<br><i class="dot" style="background:${colorOf(s.id)}"></i> ${esc(s.name)} <b>${fmt(rows[b].v[k])}</b>`).reverse().join(""));
+  };
+  svg.onmouseleave = () => { $("hcross").style.display = "none"; tipHide(); };
+}
+
+function quickWins() {
+  const out = [];
+  for (const c of cats()) {
+    for (const a of c.actions || []) if (a.risk !== "careful" && (a.est || 0) > 200e6) out.push({ cat: c, act: a, est: a.est, label: a.label, risk: a.risk });
+    if (["caches", "dev", "leftovers"].includes(c.id)) continue; // already covered by "clear all"
+    for (const i of c.items || []) if (i.action === "clear" && i.risk !== "careful" && i.size > 500e6)
+      out.push({ cat: c, item: i, est: i.size, label: "Clear " + i.name, risk: i.risk });
+  }
+  return out.sort((a, b) => b.est - a.est);
+}
+
+function renderQuick(qw) {
+  if (!qw.length) return put("quick", S.scanning.length ? `<div class="skeleton" style="width:60%"></div>` : `<div class="muted">Nothing easy left. Open a card for bigger decisions.</div>`);
+  put("quick", qw.map(qrow).join(""));
+}
+const qrow = (q, k) => `<div class="qrow">
+      <div style="min-width:0"><div class="t" title="${esc(q.label)}">${esc(q.label)}</div><div class="c">${esc(q.cat.name)} ${risk(q.risk)}</div></div>
+      <div class="num">${fmt(q.est)}</div>
+      <button class="sm primary" onclick="quickGo(${k})">Clean</button></div>`;
+function quickGo(k) {
+  const q = window._qw[k];
+  if (q.item) itemAction(q.cat.id, q.item.path); else catAction(q.cat.id, q.act.id);
+}
+
+function showTips() {
+  if (!S) return;
+  const t = [];
+  const dk = S.cats.docker, br = S.cats.browsers, cl = S.cats.claude, dl = S.cats.downloads;
+  if (dk && dk.size > 15e9) t.push(`<b>Docker</b> is the usual culprit. In Docker Desktop › Settings › Resources, set a <b>disk usage limit</b>, and in Settings › Docker Engine add <code>"builder": {"gc": {"enabled": true, "defaultKeepStorage": "10GB"}}</code> so build cache trims itself.`);
+  if (br && br.size > 5e9) t.push(`<b>Browsers</b>: open the drawer to see which part is big. "Site file storage" grows when web apps save things offline. In Brave, go to <code>brave://settings/content/all</code> and sort by data to remove the worst sites.`);
+  if (cl && cl.size > 8e9) t.push(`<b>Claude</b>'s <code>vm_bundles</code> is the sandbox for its agent features. If you don't use them, clear it. It only comes back when you use them again.`);
+  if (dl && dl.size > 5e9) t.push(`<b>Downloads</b> piles up quietly. Sort by age in the drawer and trash old installers and zips once a month.`);
+  t.push(`Open Space Out once a week. Each scan is saved, so the cards show <b>what grew since last time</b> and you catch it early.`);
+  t.push(`After trashing files, <b>empty the Trash</b>. Space is only freed once it's empty.`);
+  $("mbox").innerHTML = `<h4>Stop it from coming back</h4><ul class="tips">${t.map(x => `<li>${x}</li>`).join("")}</ul>
+    <div class="btns"><button onclick="closeModal()">Close</button></div>`;
+  $("modal").classList.add("on");
+}
+
+function delta(id) {
+  const h = S.history || [];
+  if (h.length < 2) return null;
+  const cur = S.cats[id]?.size, prev = h[h.length - 2].cats?.[id];
+  if (cur == null || prev == null) return null;
+  return { d: cur - prev, t: h[h.length - 2].t };
+}
+
+function renderCards() {
+  const order = [...S.order].sort((a, b) => {
+    const A = S.cats[a], B = S.cats[b];
+    const tail = { leftovers: 1, large: 2 };
+    if (tail[a] || tail[b]) return (tail[a] || 0) - (tail[b] || 0);
+    return (B?.size || 0) - (A?.size || 0);
+  });
+  // system is left out: nothing in it can be acted on
+  const off = cats().filter(c => !c.overlay && c.id !== "system")
+    .flatMap(c => (c.items || []).filter(i => i.size && !i.child).map(i => ({ c, i })))
+    .sort((a, b) => b.i.size - a.i.size).slice(0, 5);
+  const offHTML = `<div class="card offenders"><h2>Worst offenders</h2>${off.length ? off.map(({ c, i }) =>
+    `<div class="o" onclick="openDrawer('${c.id}')" title="${esc(i.path || i.name)}"><div class="name">${esc(i.name)}</div>
+      <div class="c"><i class="dot" style="background:${colorOf(c.id)}"></i><b>${fmt(i.size)}</b><span>${esc(c.name)}</span></div></div>`).join("")
+    : '<div class="skeleton" style="flex:1"></div>'}</div>`;
+  put("cards", offHTML + order.map(id => {
+    const c = S.cats[id], scanning = S.scanning.includes(id);
+    if (!c) return `<div class="card"><div class="top"><span class="name">${id}</span></div><div class="skeleton" style="width:60%;height:22px;margin:4px 0"></div><div class="foot"></div></div>`;
+    const dl = delta(id);
+    const dchip = dl && Math.abs(dl.d) > 100e6 ? `<span class="chip" title="since the scan of ${new Date(dl.t * 1000).toLocaleString()}">${dl.d > 0 ? "▲ " : "▼ "}${fmt(Math.abs(dl.d))}</span>` : "";
+    const rec = (c.actions || []).reduce((a, x) => a + (x.risk !== "careful" ? x.est || 0 : 0), 0)
+      || (c.items || []).filter(i => i.action === "clear" && i.risk !== "careful").reduce((a, i) => a + i.size, 0);
+    return `<div class="card" title="${esc(c.name)}: ${esc(c.blurb)}" onclick="openDrawer('${id}')">
+      <div class="top"><i class="dot" style="background:${colorOf(id)}"></i><span class="name">${esc(c.name)}</span>${scanning ? '<div class="spin"></div>' : ""}${c.warning ? `<span title="${esc(c.warning)}">⚠︎</span>` : ""}</div>
+      <div class="size">${fmt(c.size)}</div>
+      <div class="foot">${dchip}${rec > 100e6 && id !== "leftovers" ? `<span class="chip" title="Easy to free: rebuilds or re-downloads by itself"><svg width="10" height="10" viewBox="0 0 16 16" style="color:var(--good)" role="img" aria-label="Easy to free">${RISK.safe[2]}</svg>${fmt(rec)}</span>` : ""}</div></div>`;
+  }).join(""));
+}
+
+/* ------------------------------------------------------------------ drawer */
+let drawerPie = false, pieFrom = 0;  // pieFrom: how many of the biggest items the pie has drilled past
+function pieGo(n) { pieFrom = Math.max(0, n); renderDrawer(); }
+function openDrawer(id, pie, from) { openCat = id; filter = ""; drawerPie = !!pie; pieFrom = +from || 0; renderDrawer(); $("drawer").classList.add("on"); $("scrim").classList.add("on"); }
+function closeDrawer() { openCat = null; $("drawer").classList.remove("on"); $("scrim").classList.remove("on"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("modal").classList.contains("on")) closeModal(); else closeDrawer(); } });
+
+const drawerSig = () => openCat === "easy" ? JSON.stringify(window._qw.map(q => [q.label, q.est]))
+  : JSON.stringify(S.cats[openCat]) + isScanning(openCat);
+function renderEasy() {
+  const qw = window._qw;
+  $("dh").innerHTML = `<div class="row"><h3>Easy to reclaim</h3>
+      <span class="big" style="font-size:22px;margin-left:6px">${fmt(qw.reduce((a, q) => a + (q.est || 0), 0))}</span>
+      <span style="flex:1"></span><button class="ghost" onclick="closeDrawer()" aria-label="Close">✕</button></div>
+    <div class="muted" style="margin-top:4px">Caches that rebuild or re-download by themselves. Each one still asks before it runs.</div>`;
+  $("db").innerHTML = qw.length ? `<div class="qw">${qw.map(qrow).join("")}</div>` : `<div class="muted">Nothing easy left.</div>`;
+}
+function renderDrawer() {
+  window._drawerSig = drawerSig() + drawerPie;
+  if (openCat === "easy") return renderEasy();
+  const c = S.cats[openCat]; if (!c) return;
+  const scanning = isScanning(openCat);
+  $("dh").innerHTML = `<div class="row"><i class="dot" style="background:${colorOf(c.id)};width:14px;height:14px"></i><h3>${esc(c.name)}</h3>
+      <span class="big" style="font-size:22px;margin-left:6px">${fmt(c.size)}</span>${scanning ? '<div class="spin"></div>' : ""}
+      <span style="flex:1"></span><button class="sm" onclick="drawerPie=!drawerPie;pieFrom=0;renderDrawer()">${drawerPie ? "List" : "Pie chart"}</button><button class="sm" ${scanning ? "disabled" : ""} onclick="rescan('${c.id}')">Rescan</button>${(c.roots || []).slice(0, 1).map(r => `<button class="sm" onclick="reveal('${enc(r)}')">Show in Finder</button>`).join("")}
+      <button class="ghost" onclick="closeDrawer()" aria-label="Close">✕</button></div>
+    <div class="muted" style="margin-top:4px">${esc(c.blurb)}</div>
+    ${c.warning ? `<div class="warn" style="margin-top:10px">⚠︎ ${esc(c.warning)}</div>` : ""}
+    ${c.note ? `<div class="warn note" style="margin-top:10px">ⓘ ${esc(c.note).replace(/`([^`]+)`/g, "<code>$1</code>")}</div>` : ""}
+    ${(c.actions || []).length ? `<div class="acts">${c.actions.map(a => `<div class="act"><div><div class="l">${esc(a.label)}</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:2px">${risk(a.risk)}<span class="muted" style="font-size:12px">${a.est != null ? "≈ " + fmt(a.est) : ""}</span></div></div>
+        <button class="sm ${a.risk === "careful" ? "" : "primary"}" onclick="catAction('${c.id}','${a.id}')">Run</button></div>`).join("")}</div>` : ""}`;
+  if (drawerPie) {
+    // seven items get the seven colours, the rest is one grey slice; clicking the grey slice drills into it
+    const all = (c.items || []).filter(i => i.size && !i.child), top = all.slice(pieFrom, pieFrom + 7), rest = all.slice(pieFrom + 7);
+    const slices = top.map((i, k) => ({ name: i.name, size: i.size, color: `var(--s${k + 1})`, go: i.path ? () => reveal(enc(i.path)) : null }));
+    if (rest.length) slices.push({ name: `${rest.length} smaller items · click to break down`, size: rest.reduce((a, i) => a + i.size, 0), color: "var(--other)", go: () => pieGo(pieFrom + 7) });
+    const tot = slices.reduce((a, s) => a + s.size, 0) || 1;
+    window._pie = slices;
+    $("db").innerHTML = slices.length ? `<div style="display:flex;gap:24px;align-items:center">
+        <div class="donut" style="height:300px">${donut(slices, fmt(pieFrom ? tot : c.size), pieFrom ? `items ${pieFrom + 1} and smaller` : esc(c.name), "var(--bg)")}</div>
+        <div class="plegend one">${pieFrom ? `<div class="prow" onclick="pieGo(${pieFrom - 7})"><span class="n">← Back to the bigger items</span></div>` : ""}
+          ${slices.map((s, k) => prow(s, tot, k)).join("")}
+          ${/* why the grey slice is so big: how many items of each size are in it */ ""}
+          ${[["1 GB or more", 1e9, Infinity], ["300 MB to 1 GB", 300e6, 1e9], ["100 to 300 MB", 100e6, 300e6], ["under 100 MB", 0, 100e6]].map(([label, lo, hi]) => {
+            const g = rest.filter(i => i.size >= lo && i.size < hi);
+            return g.length ? `<div class="prow sub"><span class="n">${g.length} of ${label}</span><b>${fmt(g.reduce((a, i) => a + i.size, 0))}</b><span class="pc"></span></div>` : "";
+          }).join("")}
+          <div class="muted" style="font-size:12px;padding:8px 6px">Click an item to show it in Finder${rest.length ? ", or the grey slice to see what's inside it" : ""}.</div></div></div>`
+      : `<div class="muted">Nothing to chart here.</div>`;
+    if (slices.length) wireDonut($("db").querySelector("svg"), slices);
+    return;
+  }
+  const items = (c.items || []).filter(i => !filter || (i.name + " " + (i.path || "")).toLowerCase().includes(filter));
+  const max = Math.max(1, ...(c.items || []).map(i => i.size || 0));
+  $("db").innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <span class="muted">${(c.items || []).length} items, biggest first</span><span style="flex:1"></span>
+      <input class="search" id="flt" placeholder="Filter…" value="${esc(filter)}" oninput="filter=this.value.toLowerCase();renderDrawer();const f=$('flt');f.focus();f.setSelectionRange(f.value.length,f.value.length)">
+    </div>
+    <table><thead><tr><th>Item</th><th class="sizecell">Size</th><th>Age</th><th>Safety</th><th></th></tr></thead><tbody>
+    ${items.map(i => {
+      const P = enc(i.path || "");
+      const btn = i.action === "clear" ? `<button class="sm" onclick="itemAction('${c.id}','${P}',true)">Clear</button>`
+        : i.action === "trash" ? `<button class="sm" onclick="itemAction('${c.id}','${P}',true)">Trash</button>`
+        : c.id === "apps" && i.owner && i.owner.status === "app" && i.path.endsWith(".app") ? `<button class="sm" onclick="uninstallApp('${P}')">Uninstall</button>` : "";
+      return `<tr><td><div class="nm" title="${esc(i.name)}">${esc(i.name)}</div>
+          ${i.path ? `<div class="p" title="${esc(i.path)}">${esc(tilde(i.path))}</div>` : ""}
+          ${i.owner ? `<div>${ownerBadge(i.owner)}</div>` : ""}
+          ${i.owner && i.owner.note ? `<div class="note">${esc(i.owner.note)}</div>` : ""}
+          ${i.note ? `<div class="note">${esc(i.note).replace(/`([^`]+)`/g, "<code>$1</code>")}</div>` : ""}</td>
+        <td class="sizecell"><div class="num" style="text-align:left">${i.size != null ? fmt(i.size) : ""}</div>${i.size ? `<div class="track"><div style="width:${i.size / max * 100}%;background:${colorOf(c.id)}"></div></div>` : ""}</td>
+        <td class="muted">${age(i.mtime)}</td>
+        <td>${risk(i.risk)}</td>
+        <td class="rowacts">${i.path ? `<button class="ghost sm" title="Show in Finder" onclick="reveal('${P}')">Finder</button>` : ""} ${btn}</td></tr>`;
+    }).join("")}
+    </tbody></table>`;
+}
+
+/* ------------------------------------------------------------------ actions */
+async function reveal(p) {
+  const r = await api("/api/reveal", { path: decodeURIComponent(p) });
+  if (!r.ok) toast("⚠︎ " + (r.error || "Couldn't open Finder"), 5000);
+}
+
+function catAction(cid, aid) {
+  const c = S.cats[cid], a = c.actions.find(x => x.id === aid);
+  confirmBox(a.label, a.desc, a.est, a.risk, () => perform({ cat: cid, action: aid }));
+}
+function itemAction(cid, p, encoded) {
+  const path = encoded ? decodeURIComponent(p) : p;
+  const c = S.cats[cid], i = c.items.find(x => x.path === path);
+  const desc = i.action === "clear"
+    ? `Permanently deletes what's inside <code>${esc(tilde(i.path))}</code>. ${esc(i.note || "")}`
+    : `Moves <code>${esc(tilde(i.path))}</code> to the Trash. You can still restore it from there. Space is freed once you empty the Trash.`;
+  confirmBox((i.action === "clear" ? "Clear " : "Move to Trash: ") + i.name, desc, i.size, i.risk, () => perform({ cat: cid, path: i.path }), true);
+}
+
+async function uninstallApp(p) {
+  const path = decodeURIComponent(p);
+  toast("Looking for its files…", 60000);
+  const r = await api("/api/uninstall_preview", { path });
+  toastHide();
+  if (!r.ok) return toast("⚠︎ " + (r.error || "Something went wrong"), 7000);
+  const mine = r.items.filter(x => x.trash), sys = r.items.filter(x => !x.trash);
+  const row = x => `<div class="mini-r"><span title="${esc(x.path)}">${esc(tilde(x.path))}</span><b>${fmt(x.size)}</b></div>`;
+  $("mbox").innerHTML = `<h4>Uninstall ${esc(r.name)}</h4>
+    <p>Moves the app and its ${mine.length} data item${mine.length === 1 ? "" : "s"} to the Trash. You can put everything back from there until you empty it.</p>
+    ${row({ path, size: r.size })}${mine.map(row).join("")}
+    ${sys.length ? `<p style="margin-top:12px">Left in place (shared by all users, needs your password). Remove these in Finder if you want:</p>${sys.map(row).join("")}` : ""}
+    <div style="display:flex;gap:14px;align-items:center;margin-top:12px">${risk("careful")}<span class="sec">≈ ${fmt(mine.reduce((a, x) => a + x.size, r.size || 0))}</span></div>
+    <div class="btns"><button onclick="closeModal()">Cancel</button><button id="ok" class="danger">Move ${mine.length + 1} to Trash</button></div>`;
+  $("modal").classList.add("on");
+  $("ok").onclick = () => { closeModal(); perform({ cat: "apps", path, uninstall: true }); };
+}
+
+function confirmBox(title, desc, est, r, onOk, html) {
+  $("mbox").innerHTML = `<h4>${esc(title)}</h4><p>${html ? desc : esc(desc).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>
+    <div style="display:flex;gap:14px;align-items:center">${risk(r)}${est != null ? `<span class="sec">≈ ${fmt(est)}</span>` : ""}</div>
+    <div class="btns"><button onclick="closeModal()">Cancel</button><button id="ok" class="${r === "careful" ? "danger" : "primary"}">${r === "careful" ? "Yes, do it" : r ? "Clean" : "Open"}</button></div>`;
+  $("modal").classList.add("on");
+  $("ok").onclick = () => { closeModal(); onOk(); };
+  $("ok").focus();
+}
+function closeModal() { $("modal").classList.remove("on"); }
+
+async function perform(body) {
+  if (busy) return toast("Still working on the previous clean-up…");
+  busy = true; toast(String(body.action).startsWith("docker_") ? "Working… (Docker can take a minute)" : "Working…", 60000);
+  try {
+    const r = await api("/api/action", body);
+    if (r.needs_quit) {
+      busy = false;
+      const app = r.needs_quit;
+      const ua = navigator.userAgent, brave = !!navigator.brave, edge = /Edg\//.test(ua);
+      const self = app === "Brave Browser" ? brave : app === "Microsoft Edge" ? edge
+        : app === "Google Chrome" ? /Chrome\//.test(ua) && !brave && !edge : false;
+      $("mbox").innerHTML = `<h4>${esc(app)} is open</h4><p>It has to be closed to clean its files safely. Space Out will quit it, clean up, and open it again by itself.</p>
+        ${self ? `<p><b>This page is open in ${esc(app)}</b>, so it will close too. It comes back when ${esc(app)} reopens (in a few seconds), with the result.</p>` : ""}
+        <div class="btns"><button onclick="closeModal()">Cancel</button><button class="primary" id="qok">Quit, clean & reopen ${esc(app)}</button></div>`;
+      $("modal").classList.add("on"); toastHide();
+      $("qok").onclick = async () => {
+        closeModal(); toast(`Closing ${app}… it will reopen by itself.`, 60000);
+        localStorage.setItem("so_pending", String(Date.now() / 1000));
+        const r2 = await api("/api/action", { ...body, quit_first: app });
+        if (!r2.ok) { localStorage.removeItem("so_pending"); return toast("⚠︎ " + (r2.error || "Something went wrong"), 7000); }
+        busy = true;  // the result arrives through /api/state (see showLastResult)
+      };
+      return;
+    }
+    if (!r.ok) toast("⚠︎ " + (r.error || "Something went wrong"), 7000);
+    else toast(`✓ ${r.message}${r.freed > 50e6 ? ` · freed ${fmt(r.freed)}` : ""}`, 6000);
+  } catch (e) { toast("⚠︎ " + e, 6000); }
+  busy = false;
+  setTimeout(refresh, 400); setTimeout(refresh, 3000);
+}
+
+let tt;
+function toast(m, ms = 4000) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(toastHide, ms); }
+function toastHide() { $("toast").classList.remove("on"); }
+function tipShow(e, h) { const t = $("tip"); t.innerHTML = h; t.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8); t.style.left = x + "px"; t.style.top = Math.max(8, Math.min(e.clientY + 14, innerHeight - t.offsetHeight - 8)) + "px"; }
+function tipHide() { $("tip").style.display = "none"; }
+
+loop();
+</script>
+</body>
+</html>
