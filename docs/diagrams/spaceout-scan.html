@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How a scan works</title>
+  <!-- utopick skin (diagram-design profile "utopick"): system fonts, no network requests. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0d0f12; color: #e8ecf1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #8a94a3; margin-bottom: 0.5rem; }
+    h1 { font: 800 14px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8a94a3; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 904px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data flow · Space Out</p>
+    <h1>How a scan works</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 904 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spaceout-scan-title spaceout-scan-desc">
+        <title id="spaceout-scan-title">How a scan works</title>
+        <desc id="spaceout-scan-desc">Fourteen scanners run in parallel and each stores one area; a snapshot adds the System remainder and the Leftovers overlay, the page asks for it while scanning, and every full scan is saved to history.json.</desc>
+        <defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a94a3"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3aa8d8"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a3b8f0"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#0d0f12"/>
+<!-- arrows -->
+<path d="M 200,96 H 246" fill="none" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 408,96 H 454" fill="none" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 616,96 H 702" fill="none" stroke="#a3b8f0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 536,132 V 198" fill="none" stroke="#8a94a3" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<!-- labels -->
+<rect x="628.0" y="72" width="64" height="12" rx="2" fill="#0d0f12"/>
+<text x="660.0" y="81" fill="#a3b8f0" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">/API/STATE</text>
+<rect x="544" y="158" width="60" height="12" rx="2" fill="#0d0f12"/>
+<text x="574.0" y="167" fill="#8a94a3" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">FULL SCAN</text>
+<!-- nodes -->
+<rect x="40" y="60" width="160" height="72" rx="6" fill="#0d0f12"/>
+<rect x="40" y="60" width="160" height="72" rx="6" fill="#161a20" stroke="#e8ecf1" stroke-width="1"/>
+<rect x="48" y="68" width="32" height="12" rx="2" fill="transparent" stroke="rgba(232,236,241,0.40)" stroke-width="0.8"/>
+<text x="64.0" y="77" fill="#e8ecf1" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">SCAN</text>
+<text x="120.0" y="96.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">14 scanners</text>
+<text x="120.0" y="112.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">one per area,</text>
+<text x="120.0" y="124.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">all at once</text>
+<rect x="248" y="60" width="160" height="72" rx="6" fill="#0d0f12"/>
+<rect x="248" y="60" width="160" height="72" rx="6" fill="#161a20" stroke="#e8ecf1" stroke-width="1"/>
+<rect x="256" y="68" width="36" height="12" rx="2" fill="transparent" stroke="rgba(232,236,241,0.40)" stroke-width="0.8"/>
+<text x="274.0" y="77" fill="#e8ecf1" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+<text x="328.0" y="96.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">Results</text>
+<text x="328.0" y="112.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">one per area,</text>
+<text x="328.0" y="124.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">kept in memory</text>
+<rect x="456" y="60" width="160" height="72" rx="6" fill="#0d0f12"/>
+<rect x="456" y="60" width="160" height="72" rx="6" fill="rgba(58,168,216,0.12)" stroke="#3aa8d8" stroke-width="1"/>
+<rect x="464" y="68" width="32" height="12" rx="2" fill="transparent" stroke="rgba(58,168,216,0.50)" stroke-width="0.8"/>
+<text x="480.0" y="77" fill="#3aa8d8" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">VIEW</text>
+<text x="536.0" y="96.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">Snapshot</text>
+<text x="536.0" y="112.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">adds System</text>
+<text x="536.0" y="124.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">and Leftovers</text>
+<rect x="704" y="60" width="160" height="72" rx="6" fill="#0d0f12"/>
+<rect x="704" y="60" width="160" height="72" rx="6" fill="rgba(138,148,163,0.10)" stroke="#7d8796" stroke-width="1"/>
+<rect x="712" y="68" width="20" height="12" rx="2" fill="transparent" stroke="rgba(125,135,150,0.50)" stroke-width="0.8"/>
+<text x="722.0" y="77" fill="#7d8796" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="784.0" y="96.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">The page</text>
+<text x="784.0" y="112.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">asks every 1.5 s</text>
+<text x="784.0" y="124.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">while scanning</text>
+<rect x="456" y="200" width="160" height="72" rx="6" fill="#0d0f12"/>
+<rect x="456" y="200" width="160" height="72" rx="6" fill="rgba(232,236,241,0.05)" stroke="#8a94a3" stroke-width="1"/>
+<rect x="464" y="208" width="32" height="12" rx="2" fill="transparent" stroke="rgba(138,148,163,0.50)" stroke-width="0.8"/>
+<text x="480.0" y="217" fill="#8a94a3" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">DATA</text>
+<text x="536.0" y="236.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">history.json</text>
+<text x="536.0" y="252.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">in ~/.space_out</text>
+<text x="536.0" y="264.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">last 300 scans</text>
+<!-- legend -->
+<line x1="40" y1="296" x2="864" y2="296" stroke="rgba(232,236,241,0.12)" stroke-width="0.8"/>
+<text x="40" y="312" fill="#8a94a3" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="328" width="14" height="10" rx="2" fill="rgba(58,168,216,0.12)" stroke="#3aa8d8" stroke-width="1"/>
+<text x="60" y="336" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">What the page sees</text>
+<rect x="180" y="328" width="14" height="10" rx="2" fill="rgba(232,236,241,0.05)" stroke="#8a94a3" stroke-width="1"/>
+<text x="200" y="336" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Kept between runs</text>
+<line x1="316" y1="333" x2="340" y2="333" stroke="#a3b8f0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="348" y="336" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">API call</text>
+<line x1="416" y1="333" x2="440" y2="333" stroke="#8a94a3" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="448" y="336" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Saved after a full scan</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
