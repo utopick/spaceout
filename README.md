@@ -19,15 +19,7 @@ The app isn't signed by a registered Apple developer, so macOS blocks the first 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    App["Space Out.app<br/>(window)"] -->|starts, hands over the key| Server["server.py<br/>on 127.0.0.1"]
-    App --> Page["index.html<br/>dashboard"]
-    Page -->|requests with the key| Server
-    Server -->|scans| Disk[("Your disk")]
-    Server -->|Clear caches / move to Trash,<br/>only paths it scanned| Disk
-    Server <--> Data["~/.space_out<br/>history and key"]
-```
+![How Space Out works: the app window starts server.py on 127.0.0.1 and shows the dashboard, the page calls the server with a key, and the server scans and cleans the disk and keeps history and the key in ~/.space_out](docs/diagrams/spaceout-how-it-works.svg)
 
 The app opens a window and starts a small server that only your Mac can reach. The server scans the disk, and the page shows the results. When you press Clean or Trash, the server only acts on paths that came from its own scan and that are inside your home folder. Every action asks first, and your own files only ever go to the Trash.
 

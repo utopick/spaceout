@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Space Out works</title>
+  <!-- utopick skin (diagram-design profile "utopick"): system fonts, no network requests. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0d0f12; color: #e8ecf1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #8a94a3; margin-bottom: 0.5rem; }
+    h1 { font: 800 14px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8a94a3; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 784px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Space Out</p>
+    <h1>How Space Out works</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 784 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spaceout-how-it-works-title spaceout-how-it-works-desc">
+        <title id="spaceout-how-it-works-title">How Space Out works</title>
+        <desc id="spaceout-how-it-works-desc">The app window starts a local server and shows the dashboard page; the page calls the server with a key, and the server scans the disk, cleans only paths it scanned, and keeps history and the key in ~/.space_out.</desc>
+        <defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a94a3"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3aa8d8"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a3b8f0"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#0d0f12"/>
+<!-- arrows -->
+<path d="M 116,124 V 186" fill="none" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 184,92 H 372 Q 380,92 380,100 V 122" fill="none" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 184,220 H 372 Q 380,220 380,212 V 190" fill="none" stroke="#a3b8f0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 464,144 H 560 Q 568,144 568,136 V 100 Q 568,92 576,92 H 598" fill="none" stroke="#3aa8d8" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<path d="M 464,168 H 560 Q 568,168 568,176 V 212 Q 568,220 576,220 H 598" fill="none" stroke="#8a94a3" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<!-- labels -->
+<rect x="124" y="150" width="36" height="12" rx="2" fill="#0d0f12"/>
+<text x="142.0" y="159" fill="#8a94a3" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">SHOWS</text>
+<rect x="258.0" y="74" width="44" height="12" rx="2" fill="#0d0f12"/>
+<text x="280.0" y="83" fill="#8a94a3" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">STARTS</text>
+<rect x="250.0" y="226" width="60" height="12" rx="2" fill="#0d0f12"/>
+<text x="280.0" y="235" fill="#a3b8f0" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">API + KEY</text>
+<rect x="474.0" y="126" width="76" height="12" rx="2" fill="#0d0f12"/>
+<text x="512.0" y="135" fill="#3aa8d8" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">SCAN + CLEAN</text>
+<rect x="470.0" y="174" width="84" height="12" rx="2" fill="#0d0f12"/>
+<text x="512.0" y="183" fill="#8a94a3" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">HISTORY + KEY</text>
+<!-- nodes -->
+<rect x="40" y="60" width="144" height="64" rx="6" fill="#0d0f12"/>
+<rect x="40" y="60" width="144" height="64" rx="6" fill="rgba(138,148,163,0.10)" stroke="#7d8796" stroke-width="1"/>
+<rect x="48" y="68" width="28" height="12" rx="2" fill="transparent" stroke="rgba(125,135,150,0.50)" stroke-width="0.8"/>
+<text x="62.0" y="77" fill="#7d8796" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+<text x="112.0" y="98.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">Space Out.app</text>
+<text x="112.0" y="114.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">native window</text>
+<rect x="40" y="188" width="144" height="64" rx="6" fill="#0d0f12"/>
+<rect x="40" y="188" width="144" height="64" rx="6" fill="#161a20" stroke="#e8ecf1" stroke-width="1"/>
+<rect x="48" y="196" width="20" height="12" rx="2" fill="transparent" stroke="rgba(232,236,241,0.40)" stroke-width="0.8"/>
+<text x="58.0" y="205" fill="#e8ecf1" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="112.0" y="226.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">index.html</text>
+<text x="112.0" y="242.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">the dashboard</text>
+<rect x="296" y="124" width="168" height="64" rx="6" fill="#0d0f12"/>
+<rect x="296" y="124" width="168" height="64" rx="6" fill="rgba(58,168,216,0.12)" stroke="#3aa8d8" stroke-width="1"/>
+<rect x="304" y="132" width="40" height="12" rx="2" fill="transparent" stroke="rgba(58,168,216,0.50)" stroke-width="0.8"/>
+<text x="324.0" y="141" fill="#3aa8d8" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">SERVER</text>
+<text x="380.0" y="162.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">server.py</text>
+<text x="380.0" y="178.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">127.0.0.1 only</text>
+<rect x="600" y="60" width="144" height="64" rx="6" fill="#0d0f12"/>
+<rect x="600" y="60" width="144" height="64" rx="6" fill="rgba(232,236,241,0.05)" stroke="#8a94a3" stroke-width="1"/>
+<rect x="608" y="68" width="32" height="12" rx="2" fill="transparent" stroke="rgba(138,148,163,0.50)" stroke-width="0.8"/>
+<text x="624.0" y="77" fill="#8a94a3" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">DISK</text>
+<text x="672.0" y="98.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">Your disk</text>
+<text x="672.0" y="114.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">only scanned paths</text>
+<rect x="600" y="188" width="144" height="64" rx="6" fill="#0d0f12"/>
+<rect x="600" y="188" width="144" height="64" rx="6" fill="rgba(232,236,241,0.05)" stroke="#8a94a3" stroke-width="1"/>
+<rect x="608" y="196" width="32" height="12" rx="2" fill="transparent" stroke="rgba(138,148,163,0.50)" stroke-width="0.8"/>
+<text x="624.0" y="205" fill="#8a94a3" font-size="7" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">DATA</text>
+<text x="672.0" y="226.0" fill="#e8ecf1" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" text-anchor="middle">~/.space_out</text>
+<text x="672.0" y="242.0" fill="#8a94a3" font-size="9" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">history · key</text>
+<!-- legend -->
+<line x1="40" y1="276" x2="744" y2="276" stroke="rgba(232,236,241,0.12)" stroke-width="0.8"/>
+<text x="40" y="292" fill="#8a94a3" font-size="8" font-family="ui-monospace, Menlo, Consolas, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="40" y="308" width="14" height="10" rx="2" fill="rgba(58,168,216,0.12)" stroke="#3aa8d8" stroke-width="1"/>
+<text x="60" y="316" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Server</text>
+<rect x="120" y="308" width="14" height="10" rx="2" fill="rgba(138,148,163,0.10)" stroke="#7d8796" stroke-width="1"/>
+<text x="140" y="316" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">App window</text>
+<rect x="220" y="308" width="14" height="10" rx="2" fill="rgba(232,236,241,0.05)" stroke="#8a94a3" stroke-width="1"/>
+<text x="240" y="316" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Storage</text>
+<line x1="304" y1="313" x2="328" y2="313" stroke="#3aa8d8" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="336" y="316" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Scan and clean</text>
+<line x1="436" y1="313" x2="460" y2="313" stroke="#a3b8f0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="468" y="316" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">API call</text>
+<line x1="536" y1="313" x2="560" y2="313" stroke="#8a94a3" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<text x="568" y="316" fill="#8a94a3" font-size="8.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Kept between runs</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
