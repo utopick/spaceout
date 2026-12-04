@@ -51,6 +51,7 @@ Every tile on the overview is one area. The first column is the tile's name, and
 | Media | Movies, Music and Pictures | Trash loose files; Photos and Music libraries are managed from their own apps |
 | Apps & app data | Installed apps, their data, sound libraries | Uninstall an app with its files; most data here is cleaned from inside each app |
 | Rest of home folder | Desktop, projects and hidden folders | Look and trash by hand |
+| Temporary files | `/private/tmp` and your own macOS temp folder, which are only emptied when the Mac restarts, such as old test browser profiles and Claude Code's session folders | Clear what you own and nothing is using |
 | Trash | What you already deleted | Empty the Trash |
 | System & other | macOS itself, swap and data macOS hides | Open the Full Disk Access settings, and thin Time Machine's local snapshots when there are any |
 | Big files (>1 GB) | Single huge files anywhere in your home | A shortcut to the biggest files; they also count in the other tiles |
@@ -71,7 +72,7 @@ There are only two ways Space Out removes something. **Clear** empties a cache f
 Every request passes these checks on the server, whatever the page sends:
 
 - **Only what the scan found.** The page can't name a path of its own. It names an item from the server's last scan, or one of an area's own actions, and anything else is refused with "Rescan first".
-- **Inside your home folder.** Before anything is cleared or trashed, the server resolves the real path (so a symlink can't point it somewhere else) and refuses anything outside your home folder.
+- **Inside your home folder, or yours in a temp folder.** Before anything is cleared or trashed, the server resolves the real path (so a symlink can't point it somewhere else) and refuses anything outside your home folder. The one exception is the Temporary files area: there it also accepts something inside `/private/tmp` or your own macOS temp folder, but only when you own it, when both the path and the place it really leads to are inside that temp folder, and never the temp folder itself. Anything a running program names on its command line, or that changed in the last hour, is shown without a Clear button, because it may still be in use.
 - **Never a top folder.** Your home folder itself, `Library`, `Library/Caches`, `Library/Application Support`, Documents, Downloads, Desktop, Movies, Music, Pictures and `.Trash` are refused, and so are `/` and `/Applications`.
 - **Not as root.** The server refuses to start with `sudo`, because it would then clean root's files instead of yours.
 

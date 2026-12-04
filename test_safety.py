@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory() as tmp:
     os.symlink(outside, home + "/cache/link")   # a link inside the folder being cleared
     os.symlink(outside, home + "/linked")       # the folder being cleared is itself a link
     server.HOME = home
+    real_roots = server.temp_roots
+    server.temp_roots = lambda: []  # this fixture itself lives in the real temp folder
     try:
         assert server.clear_contents(home + "/cache") == 0
         assert os.listdir(home + "/cache") == [], "contents not cleared"
@@ -35,6 +37,41 @@ with tempfile.TemporaryDirectory() as tmp:
         assert os.path.exists(outside + "/keep")
     finally:
         server.HOME = real_home
+        server.temp_roots = real_roots
+# temp folders: only things you own inside them, never the folders themselves
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = os.path.realpath(tmp)
+    troot = tmp + "/tmproot"
+    os.makedirs(troot + "/mine/sub")
+    real_roots = server.temp_roots
+    server.temp_roots = lambda: [troot]
+    try:
+        assert server.check_path(troot + "/mine") == troot + "/mine"
+        for bad in (troot, troot + "/", tmp + "/elsewhere/x"):
+            try:
+                server.check_path(bad)
+            except ValueError:
+                continue
+            raise AssertionError("check_path allowed %s" % bad)
+        real_owned = server.owned_by_me
+        server.owned_by_me = lambda p: False  # someone else's folder
+        try:
+            server.check_path(troot + "/mine")
+            raise AssertionError("check_path allowed another user's temp folder")
+        except ValueError:
+            pass
+        finally:
+            server.owned_by_me = real_owned
+        assert server.clear_contents(troot + "/mine") == 0 and os.listdir(troot + "/mine") == []
+    finally:
+        server.temp_roots = real_roots
+# the real temp folders themselves are refused
+for bad in server.temp_roots():
+    try:
+        server.check_path(bad)
+    except ValueError:
+        continue
+    raise AssertionError("check_path allowed the temp folder %s" % bad)
 # uninstall matching: exact bundle ID or exact app name only
 m = lambda entry, folder: server.uninstall_match(entry, folder, "com.foo.app", {"foo"}, {"com.foo.app.other", "com.bar.x"})
 for entry, folder in (("com.foo.app", "Containers"), ("com.foo.app.plist", "Preferences"),

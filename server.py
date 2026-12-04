@@ -947,6 +947,9 @@ def scan_system():
         break
     # Data-volume folders outside your home that other cards don't cover
     var = du_total("/private/var", ignore="X") or 0  # X = code-signing clones, which take no real space
+    ut = user_temp_dir()
+    if ut and ut.startswith("/private/var/"):
+        var = max(var - (du_total(ut) or 0), 0)  # it has its own card, Temporary files
     c["items"].append(item("/private/var", var, name="System files (/private/var)",
                            note="Logs, temp files, system databases. Only the readable part is counted."))
     lib_total, lib_kids = du_children("/Library")
@@ -1005,11 +1008,99 @@ def scan_large():
     return c
 
 
+
+# --------------------------------------------------------------------------- temporary files
+# /private/tmp is only emptied when the Mac restarts, so tools that leave things there
+# (test browsers, build copies, agent scratch folders) can fill the disk for days.
+
+def user_temp_dir():
+    """Your own macOS temp folder, /private/var/folders/xx/yyyy/T."""
+    r = run(["getconf", "DARWIN_USER_TEMP_DIR"], timeout=5)
+    p = (r.stdout or "").strip().rstrip("/")
+    return os.path.realpath(p) if p and os.path.isdir(p) else None
+
+
+def temp_roots():
+    return [r for r in ("/private/tmp", user_temp_dir()) if r]
+
+
+def owned_by_me(p):
+    try:
+        return os.lstat(p).st_uid == os.getuid()
+    except OSError:
+        return False
+
+
+def recently_changed(p, minutes=60):
+    """True if anything inside p changed in the last hour (it may still be in use)."""
+    r = run(["find", p, "-mmin", "-%d" % minutes, "-print", "-quit"], timeout=60)
+    return bool((r.stdout or "").strip()) or "timed out" in (r.stderr or "")  # unknown counts as in use
+
+
+def in_use_paths():
+    """Folders that running programs name on their command line (a test browser's profile, say)."""
+    r = run(["ps", "-axww", "-o", "command="], timeout=10)
+    return r.stdout or ""
+
+
+def temp_note(p):
+    n = os.path.basename(p)
+    if os.path.isdir(os.path.join(p, "Default")) and os.path.exists(os.path.join(p, "Local State")):
+        return "A browser profile, probably from a test browser. It keeps the sites' downloaded data."
+    if n.startswith("claude-"):
+        return "Claude Code's scratch folders. Each session's folder is listed separately below."
+    return None
+
+
+def scan_temp():
+    c = category("temp", "Temporary files", "Left in /tmp until the next restart")
+    c["roots"] = temp_roots()
+    running = in_use_paths()
+    for root in c["roots"]:
+        total, kids = du_children(root)
+        c["size"] += total
+        expand = []
+        for p, b in kids:
+            if b < 50 * 1000 ** 2:
+                continue
+            mine = owned_by_me(p)
+            if mine and os.path.basename(p).startswith("claude-") and b >= GB:
+                expand.append(p)
+                continue
+            c["items"].append(temp_item(p, b, mine, running))
+        # Claude Code keeps <project>/<session>/... under claude-<uid>; a whole session is the useful unit
+        for top in expand:
+            for proj, _ in du_children(top.rstrip("/"))[1]:
+                for sess, sb in du_children(proj.rstrip("/"))[1]:
+                    if sb >= 50 * 1000 ** 2:
+                        proj, sess = proj.rstrip("/"), sess.rstrip("/")
+                        c["items"].append(temp_item(sess, sb, True, running,
+                                                    name="%s / %s" % (os.path.basename(proj), os.path.basename(sess)),
+                                                    note="One Claude Code session's scratch folder: agent notes, test browser "
+                                                         "profiles, downloads. Safe to delete once that session has ended."))
+    c["items"].sort(key=lambda i: -(i["size"] or 0))
+    c["note"] = ("These folders are emptied only when the Mac restarts. Items you own can be deleted here. "
+                 "Anything changed in the last hour, or used by a running program, is left alone because it may be in use.")
+    return c
+
+
+def temp_item(p, b, mine, running, name=None, note=None):
+    note = note or temp_note(p)
+    if not mine:
+        return item(p, b, "none", None, "Belongs to another user or to macOS. Left alone.", name=name)
+    short = p[len("/private"):] if p.startswith("/private/") else p  # ps may show /var/... or /tmp/...
+    if p in running or short in running:
+        return item(p, b, "none", None, "A running program is using it right now.", name=name)
+    if recently_changed(p):
+        return item(p, b, "none", None, (note + " " if note else "") + "Changed in the last hour, so it may be in use.", name=name)
+    return item(p, b, "clear", "careful", note, name=name)
+
+
 SCANNERS = {
     "docker": scan_docker, "claude": scan_claude, "openai": scan_openai, "browsers": scan_browsers,
     "documents": scan_documents, "downloads": scan_downloads, "caches": scan_caches,
     "dev": scan_dev, "apps": scan_apps, "home": scan_home_other, "media": scan_media,
-    "trash": scan_trash, "system": scan_system, "large": scan_large,
+    "temp": scan_temp, "trash": scan_trash, "system": scan_system, "large": scan_large,
 }
 ORDER = list(SCANNERS)
 
@@ -1131,9 +1222,17 @@ def check_path(p):
     rp = os.path.realpath(p)
     if p in FORBIDDEN or rp in FORBIDDEN:
         raise ValueError("Refusing to touch %s" % p)
-    if not rp.startswith(HOME + "/"):
-        raise ValueError("Outside your home folder: %s" % p)
-    return p
+    if rp.startswith(HOME + "/"):
+        return p
+    roots = temp_roots()
+    if rp in roots or os.path.realpath(p.rstrip("/")) in roots:
+        raise ValueError("Refusing to touch %s" % p)
+    ap = os.path.abspath(p)
+    if any(rp.startswith(r + "/") and ap.startswith(r + "/") for r in roots):  # both, so no link leads in
+        if not owned_by_me(rp):
+            raise ValueError("Not yours: %s" % p)
+        return p
+    raise ValueError("Outside your home folder: %s" % p)
 
 
 def clear_contents(p):

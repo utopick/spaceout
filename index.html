@@ -11,7 +11,7 @@
   --bg: #f4f4f2; --surface-1: #fcfcfb; --surface-2: #ecebe7; --line: #e2e1dc;
   --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
-  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948; --s9: #0e8a9c;
   --other: #a3a29c; --free: #ecebe7;
   --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
   --accent: #2a78d6; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
@@ -22,7 +22,7 @@
     --bg: #111110; --surface-1: #1a1a19; --surface-2: #262624; --line: #2f2f2c;
     --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
-    --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; --s9: #2ab3c6;
     --other: #6b6a65; --free: #2a2a28; --accent: #3987e5; --shadow: none;
   }
 }
@@ -275,7 +275,7 @@ td .note { font-size: 12px; color: var(--text-secondary); }
 const km = location.hash.match(/^#k=([0-9a-f]{32,})$/);
 if (km) { localStorage.setItem("so_key", km[1]); history.replaceState(null, "", location.pathname); }
 const TOKEN = localStorage.getItem("so_key") || "";
-const SLOT = { docker: 1, claude: 2, browsers: 3, documents: 4, downloads: 5, caches: 6, dev: 7, apps: 8 };
+const SLOT = { docker: 1, claude: 2, browsers: 3, documents: 4, downloads: 5, caches: 6, dev: 7, apps: 8, temp: 9 };
 let S = null, openCat = null, filter = "", busy = false;
 
 const $ = id => document.getElementById(id);

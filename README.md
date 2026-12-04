@@ -1,6 +1,6 @@
 # Space Out
 
-Space Out is a disk-usage dashboard and cleaner for macOS. It shows where your space went (Docker, browser caches, app data, developer caches, leftovers from apps you removed, the Trash) and lets you get it back from one window. Everything stays on your Mac, so there is no account and nothing is sent over the network.
+Space Out is a disk-usage dashboard and cleaner for macOS. It shows where your space went (Docker, browser caches, app data, developer caches, leftovers from apps you removed, temporary files, the Trash) and lets you get it back from one window. Everything stays on your Mac, so there is no account and nothing is sent over the network.
 
 ## A quick tour
 
@@ -38,7 +38,7 @@ The app isn't signed by a registered Apple developer, so macOS blocks the first 
 
 ![How Space Out works: the app window starts server.py on 127.0.0.1 and shows the dashboard, the page calls the server with a key, and the server scans and cleans the disk and keeps history and the key in ~/.space_out](docs/diagrams/spaceout-how-it-works.svg)
 
-The app opens a window and starts a small server that only your Mac can reach. The server scans the disk, and the page shows the results. When you press Clean or Trash, the server only acts on paths that came from its own scan and that are inside your home folder. Every action asks first, and your own files only ever go to the Trash.
+The app opens a window and starts a small server that only your Mac can reach. The server scans the disk, and the page shows the results. When you press Clean or Trash, the server only acts on paths that came from its own scan and that are inside your home folder, or temporary files of yours that nothing is using. Every action asks first, and your own files only ever go to the Trash.
 
 ## More
 
