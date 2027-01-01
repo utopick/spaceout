@@ -26,8 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         // the bundled Python first; the system's if it is missing or built for the other CPU type
         server.arguments = ["-c", """
             export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
-            PY="$PWD/python/bin/python3"; "$PY" -c pass 2>/dev/null || PY=python3
-            exec "$PY" -I server.py --no-browser
+            PY="$PWD/python/bin/python3"; "$PY" -B -c pass 2>/dev/null || PY=python3
+            exec "$PY" -I -B server.py --no-browser
             """]
         server.terminationHandler = { p in
             DispatchQueue.main.async {
